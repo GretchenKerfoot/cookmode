@@ -7,10 +7,16 @@ export default function RecipeView({
   recipe,
   onStartCooking,
   onReset,
+  showAsk = true,
+  headerExtra,
 }: {
   recipe: Recipe;
   onStartCooking: () => void;
   onReset: () => void;
+  /** The Q&A box needs the web app's API — the extension turns it off. */
+  showAsk?: boolean;
+  /** Extra content next to the Start cooking button (e.g. send-to-phone QR). */
+  headerExtra?: React.ReactNode;
 }) {
   const meta = [
     recipe.yield && `Serves: ${recipe.yield}`,
@@ -64,6 +70,7 @@ export default function RecipeView({
         >
           Start cooking →
         </button>
+        {headerExtra}
       </div>
 
       <section className="mt-10 grid gap-10 sm:grid-cols-[1fr_1.6fr]">
@@ -102,7 +109,7 @@ export default function RecipeView({
         </div>
       </section>
 
-      <AskBox recipe={recipe} />
+      {showAsk && <AskBox recipe={recipe} />}
     </main>
   );
 }

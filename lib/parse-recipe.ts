@@ -130,9 +130,20 @@ export function parseRecipeFromHtml(html: string, sourceUrl: string): Recipe | n
     ...html.matchAll(
       /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
     ),
-  ];
+  ].map(([, raw]) => raw);
+  return parseRecipeFromJsonLdStrings(scripts, sourceUrl);
+}
 
-  for (const [, raw] of scripts) {
+/**
+ * Parses from raw JSON-LD block contents. Used directly by the browser
+ * extension, which reads <script type="application/ld+json"> tags from the
+ * live DOM instead of fetching HTML server-side.
+ */
+export function parseRecipeFromJsonLdStrings(
+  blocks: string[],
+  sourceUrl: string
+): Recipe | null {
+  for (const raw of blocks) {
     let doc: JsonLd;
     try {
       doc = JSON.parse(raw.trim());

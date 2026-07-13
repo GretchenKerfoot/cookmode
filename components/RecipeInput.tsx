@@ -5,12 +5,14 @@ import { Recipe } from "@/lib/types";
 
 export default function RecipeInput({
   onRecipe,
+  initialError = null,
 }: {
   onRecipe: (recipe: Recipe) => void;
+  initialError?: string | null;
 }) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

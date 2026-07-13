@@ -29,9 +29,23 @@ To enable the Q&A feature, copy `.env.example` to `.env.local` and add an [Anthr
 cp .env.example .env.local
 ```
 
+## Chrome extension
+
+The `extension/` folder contains a Manifest V3 Chrome extension: click the CookMode icon on any recipe page and it opens that recipe in cook mode in a new tab — no copying URLs. Because the extension reads the recipe's structured data from the page *already loaded in your browser*, it also works on sites that block server-side fetching (AllRecipes, Serious Eats).
+
+It includes a **send to phone** button: a QR code that opens the same recipe in the hosted web app, so you can capture on your laptop and cook from the counter.
+
+```bash
+cd extension
+npm install
+npm run build
+```
+
+Then in Chrome: `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/dist`. After deploying the web app, set your deployment URL in `extension/src/config.ts` so the QR handoff points at it.
+
 ## Tech
 
-Next.js (App Router) · TypeScript · Tailwind CSS · Claude API
+Next.js (App Router) · TypeScript · Tailwind CSS · Claude API · Chrome Extension (MV3, Vite)
 
 ## Limitations
 

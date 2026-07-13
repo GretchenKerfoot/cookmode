@@ -1,7 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import net from "node:net";
 import { parseRecipeFromHtml } from "@/lib/parse-recipe";
 
 const FETCH_TIMEOUT_MS = 10_000;
+
+// Node's happy-eyeballs default gives each connection attempt only 250ms,
+// which spuriously ETIMEDOUTs under CPU load (e.g. dev-server compiles).
+net.setDefaultAutoSelectFamilyAttemptTimeout(1_500);
+
+/** One retry smooths over transient connect timeouts (ETIMEDOUT) to CDN-fronted sites. */
+async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  } catch {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  }
+}
 
 export async function POST(request: NextRequest) {
   let url: string;
@@ -24,8 +38,7 @@ export async function POST(request: NextRequest) {
 
   let html: string;
   try {
-    const response = await fetch(parsed.toString(), {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    const response = await fetchWithRetry(parsed.toString(), {
       headers: {
         // Recipe sites often block generic bot user agents.
         "User-Agent":
@@ -46,7 +59,8 @@ export async function POST(request: NextRequest) {
       );
     }
     html = await response.text();
-  } catch {
+  } catch (error) {
+    console.error("parse fetch failed:", error);
     return NextResponse.json(
       { error: "Couldn't reach that site. Check the URL and try again." },
       { status: 422 }

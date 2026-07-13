@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "CookMode",
+  "version": "0.1.0",
+  "description": "One click turns the recipe on this page into a clean, kitchen-friendly cook mode.",
+  "action": {
+    "default_title": "Open this recipe in CookMode"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["activeTab", "scripting", "storage"]
+}

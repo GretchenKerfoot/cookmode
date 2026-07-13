@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Shared components live outside the extension root — scan them too. */
+@source "../../components";
+@source "../";
+
+:root {
+  --background: #faf6ef;
+  --foreground: #21201c;
+  --muted: #6f6a5e;
+  --accent: #c4552d;
+  --accent-soft: #f3e2d8;
+  --card: #ffffff;
+  --border: #e6dfd2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-card: var(--card);
+  --color-border: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
