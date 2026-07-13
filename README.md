@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CookMode
 
-## Getting Started
+**Paste any recipe link. Cook from a screen that was actually designed for the kitchen.**
 
-First, run the development server:
+Online recipes are optimized for SEO and ads, not for the moment you're actually cooking — small text, endless scrolling, popups, and a life story between you and step 1. CookMode takes any recipe URL and restructures it into a clean, kitchen-friendly view:
+
+- 🧾 **Clean recipe view** — title, times, ingredients, and steps. Nothing else.
+- 👩‍🍳 **Cook mode** — one step at a time in huge type, readable from across the counter. Advance with the spacebar, arrow keys, or a tap anywhere on the screen. Your screen stays awake while you cook.
+- 💬 **Ask about this recipe** — quick, grounded answers ("can I substitute buttermilk?") powered by Claude, in one or two sentences because your hands are covered in flour.
+
+## How it works
+
+1. **Parse** — a server-side route fetches the recipe page and extracts the schema.org `Recipe` JSON-LD that most recipe sites embed for search engines. This is far more reliable than scraping visible HTML.
+2. **Restructure** — ingredients, steps, and metadata are normalized into a clean layout (including multi-section recipes like "for the sauce" / "for the cake").
+3. **Cook** — cook mode uses the browser Wake Lock API and whole-screen tap targets so navigation needs as little dexterity as possible.
+
+## Running locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) and paste a recipe URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To enable the Q&A feature, copy `.env.example` to `.env.local` and add an [Anthropic API key](https://platform.claude.com):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local
+```
 
-## Learn More
+## Tech
 
-To learn more about Next.js, take a look at the following resources:
+Next.js (App Router) · TypeScript · Tailwind CSS · Claude API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Limitations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pages without schema.org Recipe markup (or behind paywalls) can't be parsed yet — an LLM-extraction fallback is the natural next step.
+- Recipes are not stored; each session is ephemeral by design.
+- Always links back to the original source — the recipe belongs to its author.
